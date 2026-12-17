@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b4a"><meta name="description" content="A simple, modern student attendance register for college classes.">
+  <title>Smart Attendance Register</title><link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#dashboard" aria-label="Smart Attendance Register home"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8h10a2 2 0 0 1 2 2v14.4H5V5.8a2 2 0 0 1 2-2Z"/><path d="M9 3.8V2.5h6v1.3M8.5 10l2 2 5-5M8.5 16h7"/></svg></span><span class="brand-name">Smart<span>Register</span></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="nav-list" aria-label="Main navigation">
+      <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span>Overview</button>
+      <button class="nav-item" data-view="students"><span class="nav-icon">♙</span>Students<span class="nav-count" id="navStudentCount">0</span></button>
+      <button class="nav-item" data-view="mark"><span class="nav-icon">✓</span>Mark attendance</button>
+      <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>Attendance history</button>
+      <button class="nav-item" data-view="reports"><span class="nav-icon">▤</span>Reports</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="help-card"><span class="help-icon">i</span><div><b>Quick tip</b><p>Mark a class once each day, then see every student’s progress in Reports.</p></div></div><div class="profile"><span class="avatar">SA</span><span><b>Class Admin</b><small>Attendance manager</small></span><span class="profile-dots">•••</span></div></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="top-actions"><div class="today-chip"><span class="live-dot"></span><span id="todayLabel">Today</span></div><button class="avatar small-avatar" title="Class Admin">SA</button></div></header>
+    <div class="page-wrap">
+      <div class="mode-banner hidden" id="modeBanner"><span>ⓘ</span><span id="modeText">Demo mode</span></div>
+      <section class="view active" id="view-dashboard">
+        <div class="page-heading"><div><p class="eyebrow">CLASS SNAPSHOT</p><h1>Good day, Class Admin <span class="wave">✦</span></h1><p class="subheading">Here’s how your class is doing today.</p></div><button class="button primary" data-goto="mark"><span>＋</span> Mark attendance</button></div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">Total students</span><span class="metric-icon blue-icon">♙</span></div><div class="metric-value" id="metricStudents">—</div><div class="metric-note">Registered in your class</div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">Present today</span><span class="metric-icon green-icon">✓</span></div><div class="metric-value" id="metricPresent">—</div><div class="metric-note"><span class="mini-dot green-dot"></span>Marked present</div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">Absent today</span><span class="metric-icon red-icon">−</span></div><div class="metric-value" id="metricAbsent">—</div><div class="metric-note"><span class="mini-dot red-dot"></span>Marked absent</div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">Overall attendance</span><span class="metric-icon purple-icon">◉</span></div><div class="metric-value"><span id="metricPercent">—</span><small>%</small></div><div class="metric-note">Across all recorded classes</div></article>
+        </div>
+        <div class="dashboard-grid"><article class="panel attendance-panel"><div class="panel-heading"><div><h2>Attendance overview</h2><p>Presence across recorded class marks</p></div><button class="text-button" data-goto="reports">View reports <span>→</span></button></div><div class="chart-area"><div class="donut" id="donut"><div class="donut-center"><b id="chartPercent">0%</b><span>present</span></div></div><div class="chart-legend"><div><span class="legend-dot navy-dot"></span><b id="chartPresent">0</b><span>Present marks</span></div><div><span class="legend-dot pale-dot"></span><b id="chartAbsent">0</b><span>Absent marks</span></div><div class="chart-caption">Your class attendance at a glance</div></div></div></article>
+          <article class="panel attention-panel"><div class="panel-heading"><div><h2>Needs attention</h2><p>Students below 75% attendance</p></div><span class="alert-count" id="lowCount">0</span></div><div id="lowList" class="low-list"><div class="empty-note">No attendance concerns right now.</div></div><button class="text-button full-link" data-goto="reports">See all reports <span>→</span></button></article></div>
+        <article class="panel recent-panel"><div class="panel-heading"><div><h2>Recent attendance</h2><p>Latest student marks</p></div><button class="text-button" data-goto="history">View history <span>→</span></button></div><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>DATE</th><th>STATUS</th></tr></thead><tbody id="recentRows"></tbody></table></div><div class="empty-note hidden" id="recentEmpty">No marks yet. Choose “Mark attendance” to record your first class.</div></article>
+      </section>
+      <section class="view" id="view-students">
+        <div class="page-heading"><div><p class="eyebrow">CLASS ROSTER</p><h1>Students</h1><p class="subheading">Manage your class list and student details.</p></div><button class="button primary" id="addStudent"><span>＋</span> Add student</button></div>
+        <article class="panel"><div class="panel-heading table-toolbar"><div><h2>All students <span class="subtle-count" id="studentTotal">0</span></h2><p>Search, update, or remove a student record.</p></div><label class="search-box"><span>⌕</span><input id="studentSearch" type="search" placeholder="Search name or USN…" aria-label="Search students"></label></div><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>BRANCH</th><th>SEMESTER</th><th class="align-right">ACTIONS</th></tr></thead><tbody id="studentRows"></tbody></table></div><div class="empty-note hidden" id="studentsEmpty">No students found. Add a student to get started.</div></article>
+      </section>
+      <section class="view" id="view-mark">
+        <div class="page-heading"><div><p class="eyebrow">DAILY REGISTER</p><h1>Mark attendance</h1><p class="subheading">Take the register and save today’s class.</p></div><label class="date-select-label">CLASS DATE <input type="date" id="markDate"></label></div>
+        <article class="panel"><div class="panel-heading table-toolbar"><div><h2>Class roster <span class="subtle-count" id="markTotal">0</span></h2><p>Choose a status for each student, then save the register.</p></div><div class="mark-actions"><button class="button secondary" id="allPresent">All present</button><button class="button primary" id="saveAttendance">Save attendance <span>→</span></button></div></div><div id="alreadySaved" class="saved-notice hidden"><span>✓</span> Attendance for this date has already been saved. Existing marks are shown below.</div><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>BRANCH</th><th>SEMESTER</th><th>ATTENDANCE</th></tr></thead><tbody id="markRows"></tbody></table></div><div class="empty-note hidden" id="markEmpty">Add students to your roster before marking attendance.</div></article>
+      </section>
+      <section class="view" id="view-history">
+        <div class="page-heading"><div><p class="eyebrow">CLASS REGISTER</p><h1>Attendance history</h1><p class="subheading">Browse and search previously saved attendance.</p></div><button class="button primary" data-goto="mark"><span>＋</span> Take attendance</button></div>
+        <article class="panel"><div class="panel-heading table-toolbar"><div><h2>Attendance records <span class="subtle-count" id="historyTotal">0</span></h2><p>Search by a class date, student name, or USN.</p></div><label class="search-box"><span>⌕</span><input id="historySearch" type="search" placeholder="Search date, name, or USN…" aria-label="Search attendance history"></label></div><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>CLASS DATE</th><th>STATUS</th></tr></thead><tbody id="historyRows"></tbody></table></div><div class="empty-note hidden" id="historyEmpty">No matching attendance records yet.</div></article>
+      </section>
+      <section class="view" id="view-reports">
+        <div class="page-heading"><div><p class="eyebrow">STUDENT PROGRESS</p><h1>Attendance reports</h1><p class="subheading">Track class participation and follow up where needed.</p></div><div class="threshold-note"><span>●</span> Minimum requirement: 75%</div></div>
+        <article class="panel"><div class="panel-heading table-toolbar"><div><h2>Class attendance report <span class="subtle-count" id="reportTotal">0</span></h2><p>Attendance below 75% is highlighted for follow-up.</p></div><label class="search-box"><span>⌕</span><input id="reportSearch" type="search" placeholder="Search students…" aria-label="Search reports"></label></div><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>CLASSES ATTENDED</th><th>TOTAL CLASSES</th><th>ATTENDANCE</th><th>STATUS</th></tr></thead><tbody id="reportRows"></tbody></table></div><div class="empty-note hidden" id="reportsEmpty">No students to report yet. Add students to your roster.</div></article>
+        <div class="report-footnote"><span>i</span> Percentages are calculated using each student’s saved attendance marks. Students with no recorded classes show 0% until marks are saved.</div>
+      </section>
+      <footer class="footer"><span>Smart Attendance Register</span><span>Simple tools for a better-organized class.</span></footer>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="studentDialog" class="student-dialog"><form id="studentForm"><div class="dialog-heading"><div><p class="eyebrow">STUDENT DETAILS</p><h2 id="dialogTitle">Add student</h2></div><button type="button" class="icon-button" id="closeDialog" aria-label="Close">×</button></div><input type="hidden" name="id"><label>Full name<input name="name" maxlength="100" required placeholder="e.g. Asha Kumar"></label><label>University seat number (USN)<input name="usn" maxlength="30" required placeholder="e.g. 1AB23CS001"></label><div class="form-row"><label>Branch<input name="branch" maxlength="80" required placeholder="e.g. Computer Science"></label><label>Semester<select name="semester" required><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label></div><div class="dialog-actions"><button type="button" class="button secondary" id="cancelDialog">Cancel</button><button class="button primary" type="submit" id="submitStudent">Save student</button></div></form></dialog>
+</body>
+</html>
